@@ -28,3 +28,9 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  polar-redis:
+    image: "redis:7"
+    container_name: "polar-redis"
+    ports:
+      - 6379:6379
