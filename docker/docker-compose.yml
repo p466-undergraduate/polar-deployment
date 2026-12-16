@@ -1,0 +1,30 @@
+services:
+
+  catalog-service:
+    image: "catalog-service"
+    container_name: "catalog-service"
+    depends_on:
+      polar-postgres:
+        condition: service_healthy   # wait for the database, not just its container
+    ports:
+      - 9001:9001
+    environment:
+      - BPL_JVM_THREAD_COUNT=50      # fewer stack reservations: less memory
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://polar-postgres:5432/polardb_catalog
+      - SPRING_PROFILES_ACTIVE=testdata
+
+  polar-postgres:
+    image: "postgres:17"
+    container_name: "polar-postgres"
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=polardb_catalog
+    healthcheck:
+      # 127.0.0.1 on purpose: during first-time setup PostgreSQL listens on a socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "user", "-d", "polardb_catalog"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
